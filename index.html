@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>OmniDelta Widget</title>
+  <style>
+    body { margin:0; background:#0c0f14; color:#e2e8f0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    .wrap { padding: 14px; }
+    .card { background:#141922; border:1px solid rgba(255,255,255,0.10); border-radius:14px; padding:16px; }
+    .title { font-weight:800; }
+    .row { display:flex; justify-content:space-between; align-items:baseline; margin-top:10px; gap:10px; }
+    .ogri { font-size:34px; font-weight:900; }
+    .badge { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.15); opacity:0.9; }
+    .muted { margin-top:10px; font-size:12px; opacity:0.75; }
+    button { margin-top:12px; width:100%; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#101827; color:#e2e8f0; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">OmniDelta — OGRI Live</div>
+      <div class="row">
+        <div class="ogri" id="ogri">—</div>
+        <div class="badge" id="band">Loading…</div>
+      </div>
+      <div class="muted" id="ts">—</div>
+      <button onclick="refresh()">Refresh Now</button>
+      <div class="muted">For informational/educational purposes only. Not investment advice.</div>
+    </div>
+  </div>
+
+<script>
+  const API = "https://omnidelta-wix-backend.onrender.com"; // your backend
+
+  async function refresh() {
+    try {
+      const r = await fetch(API + "/ogri/latest", { cache: "no-store" });
+      const d = await r.json();
+      document.getElementById("ogri").textContent = d.ogri ?? "—";
+      document.getElementById("band").textContent = d.band ?? "—";
+      document.getElementById("ts").textContent = d.timestamp ? ("Updated: " + d.timestamp) : "—";
+    } catch (e) {
+      document.getElementById("band").textContent = "Error";
+      document.getElementById("ts").textContent = "Could not fetch API";
+    }
+  }
+
+  refresh();
+  setInterval(refresh, 30000);
+</script>
+</body>
+</html>
